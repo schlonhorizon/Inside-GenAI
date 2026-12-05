@@ -220,3 +220,90 @@
   short: Zwischenspeicher für Keys und Values früherer Tokens, damit pro neuem Token nur eine neue Zeile berechnet werden muss.
   chapter: generierung
   see: [qkv, autoregressiv]
+
+- id: bias
+  term: Bias
+  alt: Offset
+  short: Lernbare Zahl, die ein Neuron vor der Aktivierungsfunktion zu seiner gewichteten Summe addiert.
+  chapter: grundlagen
+  see: [neuron, parameter]
+
+- id: aktivierungsfunktion
+  term: Aktivierungsfunktion
+  alt: activation function
+  short: Funktion, die die gewichtete Summe samt Bias in den Ausgang eines Neurons umwandelt. Nichtlineare Aktivierungsfunktionen erlauben dem Netz, komplexere Zusammenhänge zu lernen.
+  chapter: grundlagen
+  see: [neuron, bias, relu]
+
+- id: relu
+  term: ReLU
+  alt: Rectified Linear Unit
+  short: Aktivierungsfunktion, die negative Eingaben auf null setzt und nichtnegative Eingaben unverändert lässt.
+  chapter: grundlagen
+  see: [aktivierungsfunktion]
+
+- id: skalarprodukt
+  term: Skalarprodukt
+  alt: dot product
+  short: Summe der paarweisen Produkte zweier Vektoren. Der Wert hängt von ihrer Richtung und Länge ab und dient in Attention als Maß dafür, wie gut Query und Key zusammenpassen.
+  chapter: grundlagen
+  see: [vektor, qkv]
+
+- id: matrixmultiplikation
+  term: Matrixmultiplikation
+  alt: matrix multiplication
+  short: Rechenoperation aus Skalarprodukten. Bei einer Matrix mal Vektor liefert jede Zeile der Matrix zusammen mit dem Vektor einen Ausgabewert.
+  chapter: grundlagen
+  see: [skalarprodukt, layer]
+
+- id: layer
+  term: Layer
+  alt: Schicht
+  short: Eine Stufe im Netz, die ihre Eingabe umrechnet und weitergibt. Bei Sprachmodellen ist mit einem Layer oft ein ganzer Transformer-Block gemeint.
+  chapter: grundlagen
+  see: [neuron, transformer]
+
+- id: kausale-maske
+  term: Kausale Maske
+  alt: causal mask
+  short: Regel in der Attention, die den Zugriff auf spätere Tokens sperrt. Ihre Attention-Gewichte sind dadurch null.
+  chapter: attention
+  see: [attention, softmax]
+
+- id: mlp
+  term: MLP
+  alt: Multilayer Perceptron
+  short: Kleines Netz im Transformer-Block, das den Vektor jedes Tokens separat mit gelernten Gewichten und einer nichtlinearen Aktivierungsfunktion verarbeitet.
+  chapter: transformer-block
+  see: [transformer, aktivierungsfunktion]
+
+- id: rmsnorm
+  term: RMSNorm
+  alt: Root Mean Square Normalization
+  short: Normalisierung, die einen Vektor anhand der Wurzel aus dem Mittel seiner quadrierten Werte skaliert und anschließend lernbare Gewichte anwendet.
+  chapter: transformer-block
+  see: [vektor, residual-stream]
+
+- id: logit-lens
+  term: Logit Lens
+  short: Methode, die einen Zwischenstand des Residual Streams mit der Ausgabeschicht des Modells in Logits umrechnet. So sieht man, welche nächsten Tokens in einem Layer vorn liegen.
+  chapter: transformer-block
+  see: [residual-stream, layer, logit]
+
+- id: induction-head
+  term: Induction Head
+  short: Attention-Head, der bei einer Wiederholung auf das Token nach dem früheren Vorkommen zeigt. So kann er eine bereits gesehene Fortsetzung wieder aufgreifen.
+  chapter: attention
+  see: [head, in-context-learning]
+
+- id: attention-sink
+  term: Attention Sink
+  short: Position, oft das erste Token, die von vielen späteren Positionen viel Attention-Gewicht erhält, auch wenn ihr Inhalt wenig zur aktuellen Vorhersage beiträgt.
+  chapter: attention
+  see: [attention, head]
+
+- id: ablation
+  term: Ablation
+  short: Gezieltes Ausschalten eines Modellteils, etwa eines Attention-Heads, um seinen Einfluss auf die Ausgabe zu untersuchen.
+  chapter: attention
+  see: [head, logit]

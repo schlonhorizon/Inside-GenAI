@@ -12,20 +12,22 @@ goals:
   - "Wissen, was mit „Parametern“ gemeint ist und wie das Skalarprodukt Ähnlichkeit misst."
 ---
 
-<Placeholder phase="P2">
-Interaktives Neuron, Schicht als Matrix, Mini-Netz und Skalarprodukt.
-</Placeholder>
+import { Neuron, LayerMatrix, TinyNet, DotProduct } from '../../src/chapters/grundlagen';
 
-## Worum es geht
+## Intuition
 
-Ein <Term id="neuron">Neuron</Term> macht etwas sehr Einfaches: Es multipliziert jeden Eingang mit einem <Term id="gewicht">Gewicht</Term>, addiert alles auf und schickt die Summe durch eine kleine Funktion. Ein ganzes Sprachmodell besteht aus sehr vielen solcher Rechnungen, beim echten Modell in diesem Kompendium sind es <Fact m="smollm2" k="params" /> <Term id="parameter">Parameter</Term>.
+Ein <Term id="neuron">Neuron</Term> gewichtet seine Eingänge, addiert einen <Term id="bias">Bias</Term> und wendet eine <Term id="aktivierungsfunktion">Aktivierungsfunktion</Term> an.
 
-<DeepDive>
-Ein Neuron mit Eingängen $x$, Gewichten $w$, Bias $b$ und Aktivierungsfunktion $f$:
+## Ausprobieren
 
-$$
-y = f\left(\sum_i w_i x_i + b\right) = f(\mathbf{w}^\top \mathbf{x} + b)
-$$
+<Neuron />
 
-Eine ganze Schicht schreibt man als Matrix: $\mathbf{h} = f(W\mathbf{x} + \mathbf{b})$ – jede Zeile von $W$ gehört zu einem Neuron.
-</DeepDive>
+<LayerMatrix />
+
+<TinyNet />
+
+<DotProduct />
+
+## Unter der Haube
+
+Eine <Term id="matrixmultiplikation">Matrixmultiplikation</Term> fasst die gewichteten Summen einer Schicht zusammen. Das <Term id="skalarprodukt">Skalarprodukt</Term> begegnet dir in der Attention wieder.
