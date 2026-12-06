@@ -1,0 +1,213 @@
+.tiny-net {
+  display: grid;
+  gap: 1rem;
+}
+
+.tiny-net__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.3rem;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
+
+.tiny-net__summary p + p {
+  padding-inline-start: 1.3rem;
+  border-inline-start: var(--stroke-hair) solid var(--border);
+}
+
+.tiny-net__summary strong {
+  color: var(--ink);
+  font-size: 1.14rem;
+}
+
+.tiny-net__intro {
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+}
+
+.tiny-net__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tiny-net__steps {
+  margin-inline-start: auto;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
+
+.tiny-net__plots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr));
+  gap: 0.75rem;
+}
+
+.tiny-net__panel {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 0.55rem;
+  padding: clamp(0.65rem, 2vw, 1rem);
+  border: var(--stroke-hair) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+}
+
+.tiny-net__panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+}
+
+.tiny-net__plot {
+  display: block;
+  width: 100%;
+  font-size: 8px;
+  fill: var(--ink-muted);
+}
+
+.tiny-net__bands {
+  shape-rendering: crispEdges;
+}
+
+.tiny-net__seq-1 { fill: var(--seq-1); background: var(--seq-1); }
+.tiny-net__seq-2 { fill: var(--seq-2); background: var(--seq-2); }
+.tiny-net__seq-3 { fill: var(--seq-3); background: var(--seq-3); }
+.tiny-net__seq-4 { fill: var(--seq-4); background: var(--seq-4); }
+.tiny-net__seq-5 { fill: var(--seq-5); background: var(--seq-5); }
+
+.tiny-net__frame,
+.tiny-net__guide,
+.tiny-net__target,
+.tiny-net__trace,
+.tiny-net__boundary-bg,
+.tiny-net__boundary {
+  fill: none;
+  stroke-linejoin: round;
+}
+
+.tiny-net__frame,
+.tiny-net__guide {
+  stroke: var(--border);
+  stroke-width: 0.75;
+}
+
+.tiny-net__target {
+  stroke: var(--ink-faint);
+  stroke-width: 0.75;
+  stroke-dasharray: 3 3;
+}
+
+.tiny-net__trace {
+  stroke: var(--ink);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.tiny-net__loss-dot {
+  fill: var(--ink);
+}
+
+.tiny-net__loss-dot[data-training='true'] {
+  fill: var(--accent);
+}
+
+.tiny-net__boundary-bg {
+  stroke: var(--surface-raised);
+  stroke-width: 1.8;
+}
+
+.tiny-net__boundary {
+  stroke: var(--ink);
+  stroke-width: 0.75;
+  stroke-dasharray: 2 1.5;
+}
+
+.tiny-net__circle {
+  fill: var(--surface-raised);
+  stroke: var(--ink);
+  stroke-width: 0.8;
+}
+
+.tiny-net__square {
+  fill: var(--ink);
+  stroke: var(--surface-raised);
+  stroke-width: 0.8;
+}
+
+.tiny-net__legend,
+.tiny-net__scale-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.6rem;
+}
+
+.tiny-net__legend,
+.tiny-net__scale,
+.tiny-net__note {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.tiny-net__scale-labels {
+  justify-content: space-between;
+  font-size: 0.7rem;
+}
+
+.tiny-net__swatches {
+  display: flex;
+  overflow: hidden;
+  height: 0.4rem;
+  margin-block: 0.25rem;
+  border-radius: 2px;
+}
+
+.tiny-net__swatches span {
+  flex: 1;
+}
+
+.tiny-net__manual {
+  border-top: var(--stroke-hair) solid var(--border);
+  padding-top: 0.75rem;
+}
+
+.tiny-net__manual summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.tiny-net__manual[open] .tiny-net__note {
+  margin-block: 0.45rem 0.9rem;
+}
+
+.tiny-net__parameters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.65rem;
+}
+
+.tiny-net__group {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.65rem;
+  border: var(--stroke-hair) solid var(--border);
+  border-radius: var(--radius);
+}
+
+.tiny-net__group legend {
+  padding-inline: 0.2rem;
+  font-size: 0.8rem;
+}
+
+.tiny-net__group .slider {
+  min-width: 0;
+}
