@@ -1,0 +1,85 @@
+.block-diagram {
+  display: grid;
+  justify-items: start;
+  gap: 0.8rem;
+  width: 100%;
+}
+
+.block-diagram svg {
+  width: 100%;
+  max-width: 39rem;
+  overflow: visible;
+}
+
+.block-diagram__line,
+.block-diagram__dimension,
+.block-diagram__node :is(rect, circle) {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: var(--stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.block-diagram__stream {
+  stroke-width: var(--stroke-strong);
+}
+
+.block-diagram__annotation,
+.block-diagram__measure .mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.block-diagram__annotation {
+  fill: var(--ink-muted);
+  font-size: 17px;
+}
+
+.block-diagram__junction,
+.block-diagram__node text {
+  fill: var(--ink);
+}
+
+.block-diagram__node {
+  cursor: pointer;
+}
+
+.block-diagram__node :is(rect, circle) {
+  fill: var(--surface-raised);
+}
+
+.block-diagram__node text {
+  font: 500 20px var(--font-body);
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.block-diagram__node[data-active='true'] :is(rect, circle),
+.block-diagram__node:focus-visible :is(rect, circle) {
+  stroke: var(--accent);
+  stroke-width: var(--stroke-flow);
+}
+
+.block-diagram__dimension {
+  stroke: var(--ink-muted);
+  stroke-width: var(--stroke-hair);
+}
+
+.block-diagram__pulse {
+  fill: var(--accent);
+  pointer-events: none;
+}
+
+.block-diagram__measure {
+  box-sizing: border-box;
+  display: grid;
+  align-content: start;
+  gap: 0.15rem;
+  width: 100%;
+  min-height: 6rem;
+  padding: 0.6rem 0 0.6rem 0.85rem;
+  border-left: var(--stroke) solid var(--ink-muted);
+}
