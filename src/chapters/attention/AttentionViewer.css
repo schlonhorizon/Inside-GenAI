@@ -1,0 +1,239 @@
+.attention-viewer,
+.attention-pattern,
+.attention-ablation {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.attention-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 16px;
+}
+
+.attention-controls .select {
+  min-width: 4.5rem;
+}
+
+.attention-scroll {
+  max-width: 100%;
+  overflow: auto;
+  border: var(--stroke-hair) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+}
+
+.attention-pattern .attention-scroll {
+  max-height: 23rem;
+  padding: 10px;
+}
+
+.attention-lines,
+.attention-matrix {
+  display: grid;
+  column-gap: 8px;
+  width: max-content;
+}
+
+.attention-lines {
+  --token-row: 1.8rem;
+  grid-template-columns: minmax(7rem, 1fr) minmax(7rem, 3fr) minmax(7rem, 1fr);
+  align-items: center;
+  width: 100%;
+  min-width: 22rem;
+  row-gap: 6px;
+}
+
+.attention-lines__label {
+  text-align: center;
+}
+
+.attention-lines__plot {
+  width: 100%;
+  height: calc(var(--token-row) * var(--token-count));
+  display: block;
+}
+
+.attention-lines__plot line {
+  stroke: var(--seq-3);
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+}
+
+.attention-lines__plot [data-active='true'] line {
+  stroke: var(--seq-5);
+}
+
+.attention-token-list {
+  display: grid;
+  min-width: 0;
+}
+
+.attention-token {
+  display: block;
+  height: var(--token-row);
+  padding: 2px 6px;
+  border: var(--stroke-hair) solid transparent;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink);
+  line-height: calc(var(--token-row) - 6px);
+  font-size: 0.78rem;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+button.attention-token {
+  cursor: pointer;
+}
+
+button.attention-token:hover {
+  border-color: var(--ink-muted);
+}
+
+button.attention-token[aria-pressed='true'] {
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.attention-position {
+  color: var(--ink-muted);
+}
+
+.attention-matrix {
+  --token-row: 1.8rem;
+  grid-template-columns: 7rem calc(var(--token-count) * var(--token-row));
+  align-items: center;
+}
+
+.attention-matrix__indices {
+  display: grid;
+  grid-column: 2;
+  grid-template-columns: repeat(var(--token-count), var(--token-row));
+  justify-items: center;
+  padding-bottom: 4px;
+  color: var(--ink-muted);
+  font-size: 0.76rem;
+}
+
+.attention-scale {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.attention-scale .attention-heatmap {
+  width: 64px;
+}
+
+.attention-row {
+  display: grid;
+  gap: 6px;
+}
+
+ul.attention-row__values {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 100%), 1fr));
+  gap: 4px;
+  max-width: none;
+  max-height: 10rem;
+  overflow: auto;
+  padding: 0;
+  list-style: none;
+  font-size: 0.76rem;
+}
+
+.attention-row__values li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 6px;
+  padding: 2px 6px;
+  border: var(--stroke-hair) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  overflow-wrap: anywhere;
+}
+
+.attention-row__values li[data-masked='true'] {
+  border-style: dashed;
+  color: var(--ink-muted);
+}
+
+.attention-ablation {
+  padding-top: 16px;
+  border-top: var(--stroke-hair) solid var(--border);
+}
+
+.attention-ablation .attention-controls {
+  align-items: center;
+}
+
+.attention-distribution {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.82rem;
+}
+
+.attention-distribution caption {
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.attention-distribution th,
+.attention-distribution td {
+  padding: 5px 10px;
+  border-top: var(--stroke-hair) solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.attention-distribution th:first-child {
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.attention-distribution tbody th {
+  font-weight: 400;
+}
+
+.attention-change {
+  display: grid;
+  grid-template-columns: minmax(32px, 1fr) 9ch;
+  align-items: center;
+  gap: 8px;
+}
+
+.attention-change__scale {
+  position: relative;
+  height: 6px;
+  background: var(--div-mid);
+}
+
+.attention-change__scale::before {
+  content: '';
+  position: absolute;
+  inset: -2px auto -2px 50%;
+  border-left: var(--stroke-hair) solid var(--ink-muted);
+}
+
+.attention-change__scale span {
+  position: absolute;
+  inset-block: 0;
+}
+
+.attention-change[data-direction='1'] .attention-change__scale span {
+  left: 50%;
+  background: var(--div-pos);
+}
+
+.attention-change[data-direction='-1'] .attention-change__scale span {
+  right: 50%;
+  background: var(--div-neg);
+}
