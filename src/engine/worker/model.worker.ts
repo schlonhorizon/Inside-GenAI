@@ -9,18 +9,17 @@
  * anzunehmen. Ist inzwischen eine neuere für dieselbe Sitzung da, wird die ältere übersprungen.
  */
 import * as Comlink from 'comlink';
-import { LlamaModel } from '../model/llama.ts';
+import { TracingModel, type TraceRequestOptions } from '../lm.ts';
 import { configFromHf } from '../model/weights.ts';
-import { KvSessions } from '../model/sessions.ts';
 import { unpackWeights, type ModelManifest } from '../model/pack.ts';
 import { cachedBytes, fetchManifest, fetchShards, ModelLoadError, type LoadProgress } from '../model/shards.ts';
 import { KV_SESSIONS, REAL_MAX_SEQ } from '../limits.ts';
+import type { LogitLensToken, Trace } from '../trace.ts';
 
 interface Loaded {
   key: string;
   manifest: ModelManifest;
-  model: LlamaModel;
-  sessions: KvSessions;
+  model: TracingModel;
   loadMs: number;
   fromCache: number;
 }
@@ -31,6 +30,37 @@ const latest = new Map<string, number>();
 
 /** Einmal die Ereignisschleife drehen, damit wartende Nachrichten angenommen werden. */
 const yieldToQueue = () => new Promise<void>((r) => setTimeout(r, 0));
+
+function loadedModel(key: string): Loaded {
+  if (!current || current.key !== key) throw new Error('Modell nicht geladen');
+  return current;
+}
+
+/** Logits und Traces teilen sich die Reihenfolge innerhalb einer Sitzung. */
+async function latestModel(key: string, session: string, req: number): Promise<Loaded | null> {
+  const active = loadedModel(key);
+  latest.set(session, Math.max(latest.get(session) ?? 0, req));
+  await yieldToQueue();
+  return active === current && req === latest.get(session) ? active : null;
+}
+
+function traceBuffers(trace: Trace): Transferable[] {
+  const buffers = new Set<Transferable>();
+  if (trace.logits) buffers.add(trace.logits.buffer);
+  for (const layer of trace.layers) {
+    if (!layer) continue;
+    for (const values of [layer.residNorm, layer.attnOutNorm, layer.mlpOutNorm, layer.residual]) {
+      if (values) buffers.add(values.buffer);
+    }
+    for (const heads of [layer.attn, layer.q, layer.k, layer.v]) {
+      // Die Zeilen eines Heads sind Views desselben Puffers.
+      for (const rows of heads ?? []) {
+        if (rows.length) buffers.add(rows[0].buffer);
+      }
+    }
+  }
+  return [...buffers];
+}
 
 export interface WorkerInfo {
   key: string | null;
@@ -89,8 +119,8 @@ const api = {
       if (ctrl.signal.aborted) throw new ModelLoadError('Abgebrochen', 'aborted');
       const cfg = configFromHf(manifest.config);
       const weights = unpackWeights(manifest.tensors, buf, cfg.layers);
-      const model = new LlamaModel(cfg, weights, REAL_MAX_SEQ);
-      current = { key, manifest, model, sessions: new KvSessions(model, KV_SESSIONS), loadMs: performance.now() - t0, fromCache };
+      const model = new TracingModel(cfg, weights, REAL_MAX_SEQ, KV_SESSIONS);
+      current = { key, manifest, model, loadMs: performance.now() - t0, fromCache };
       return api.info();
     } finally {
       if (loading === ctrl) loading = null;
@@ -116,22 +146,34 @@ const api = {
       revision: m.revision,
       fake: m.fake,
       weightBytes: m.weightBytes,
-      kvBytes: current.sessions.bytes,
-      sessions: current.sessions.size,
+      kvBytes: current.model.sessions.bytes,
+      sessions: current.model.sessions.size,
       loadMs: current.loadMs,
       fromCache: current.fromCache,
     };
   },
 
   async logits(key: string, session: string, req: number, ids: number[]): Promise<LogitsReply> {
-    latest.set(session, Math.max(latest.get(session) ?? 0, req));
-    await yieldToQueue();
-    if (req < (latest.get(session) ?? 0)) return { req, stale: true };
-    if (!current || current.key !== key) throw new Error('Modell nicht geladen');
+    const active = await latestModel(key, session, req);
+    if (!active) return { req, stale: true };
     const t0 = performance.now();
-    const logits = current.sessions.logits(session, ids);
-    const { computed, reused } = current.sessions.last;
+    const logits = active.model.sessions.logits(session, ids);
+    const { computed, reused } = active.model.sessions.last;
     return Comlink.transfer({ req, logits, ms: performance.now() - t0, computed, reused }, [logits.buffer]);
+  },
+
+  async trace(key: string, session: string, req: number, ids: number[], opts: TraceRequestOptions): Promise<
+    { req: number; stale: true } | { req: number; trace: Trace }
+  > {
+    const active = await latestModel(key, session, req);
+    if (!active) return { req, stale: true };
+    const source = active.manifest.edition === 'int8' ? 'real-q8' : 'real';
+    const trace = active.model.traceFor(session, ids, opts, source);
+    return Comlink.transfer({ req, trace }, traceBuffers(trace));
+  },
+
+  logitLens(key: string, layer: number, topK: number, trace: Trace): LogitLensToken[] {
+    return loadedModel(key).model.logitLens(layer, topK, trace);
   },
 
   /** Benchmark für #/diagnose: Prefill Token für Token vs. Batch auf dem geladenen Modell */
