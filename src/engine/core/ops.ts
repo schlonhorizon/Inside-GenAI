@@ -64,7 +64,10 @@ export function linearRow(l: Linear, row: number, out: Float32Array): void {
 /** RMSNorm wie in Llama: x / sqrt(mean(x²) + eps) · weight */
 export function rmsNorm(x: Float32Array, weight: Float32Array, eps: number, out: Float32Array): void {
   let ss = 0;
-  for (let i = 0; i < x.length; i++) ss += x[i] * x[i];
+  for (let i = 0; i < x.length; i++) {
+    const v = x[i];
+    ss += v * v;
+  }
   const inv = 1 / Math.sqrt(ss / x.length + eps);
   for (let i = 0; i < x.length; i++) out[i] = x[i] * inv * weight[i];
 }
@@ -116,16 +119,17 @@ export function applyRope(v: Float32Array, off: number, pos: number, t: { cos: F
   }
 }
 
-/** Arbeitspuffer für verschränkte 8er-Blöcke, als f64: jeder Eingabewert wird einmal pro Schicht umgewandelt statt einmal pro Gewichtszeile. */
-let packed = new Float64Array(0);
+/** Dichter Arbeitspuffer aus JS-Zahlen: Jeder Eingabewert wird einmal pro Schicht geladen. */
+const packed: number[] = [];
 
 /**
  * Legt je 8 aufeinanderfolgende Vektoren verschränkt ab: P[(b·cols + c)·8 + j] = X[(8b + j)·cols + c].
  * Die innere Schleife liest dann 8 benachbarte Werte statt 8 weit auseinanderliegender.
  */
-function pack8(X: Float32Array, blocks: number, cols: number): Float64Array {
+function pack8(X: Float32Array, blocks: number, cols: number): number[] {
   const need = blocks * cols * 8;
-  if (packed.length < need) packed = new Float64Array(need);
+  // Lückenlos wachsen und V8 auf Gleitkommazahlen festlegen, auch bei ganzzahligen Eingaben.
+  while (packed.length < need) packed.push(NaN);
   const P = packed;
   for (let b = 0; b < blocks; b++) {
     const pb = b * cols * 8;
@@ -148,7 +152,7 @@ export function linearBatch(l: Linear, X: Float32Array, n: number, Y: Float32Arr
   const { rows, cols } = l;
   const blocks = n >> 3;
   const n8 = blocks * 8;
-  const P = blocks ? pack8(X, blocks, cols) : X;
+  const P = pack8(X, blocks, cols);
   if (l.kind === 'f32' || l.kind === 'q8') {
     const w = l.kind === 'f32' ? l.w : l.q;
     const scale = l.kind === 'q8' ? l.scale : null;
