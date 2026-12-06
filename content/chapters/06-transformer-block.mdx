@@ -5,7 +5,7 @@ title: "Der Transformer-Block"
 short: "Residual Stream, MLP und viele Layer"
 minutes: 15
 phase: P2
-ready: false
+ready: true
 goals:
   - "Den Aufbau eines Blocks lesen: Norm, Attention, MLP und Additionen."
   - "Den Residual Stream als „Förderband“ verstehen."
@@ -16,14 +16,108 @@ import { BlockDiagram, LogitLens } from '../../src/chapters/transformer-block';
 
 ## Intuition
 
-Der <Term id="residual-stream">Residual Stream</Term> ist wie ein Förderband, zu dem jeder Block seine Ergebnisse addiert.
+Stell dir ein Förderband mit einer Mappe pro Token vor. An der ersten Station liest jemand auch die früheren
+Mappen und legt eine Notiz zur aktuellen Mappe dazu. An der zweiten Station wird der Inhalt jeder Mappe
+einzeln ausgewertet und um eine weitere Notiz ergänzt. Die Mappe mit beiden Ergänzungen fährt zum nächsten Block.
+
+Im <Term id="transformer">Transformer</Term> ist dieses Förderband der <Term id="residual-stream">Residual Stream</Term>.
+Jede Mappe entspricht einem Vektor. Attention sammelt Informationen zwischen den Tokenpositionen. Das
+<Term id="mlp">MLP</Term> verarbeitet anschließend den aktualisierten Vektor jeder Position für sich. Vor jedem
+Zweig bringt <Term id="rmsnorm">RMSNorm</Term> dessen Eingabe auf eine geeignete Skala. Die beiden Zweigausgaben
+werden nacheinander zum jeweils aktuellen Vektor addiert.
+
+Viele <Term id="layer">Layer</Term> wiederholen diesen Ablauf. Mit der <Term id="logit-lens">Logit Lens</Term>
+kannst du zwischendurch nachsehen, welche Fortsetzungen die Ausgaberechnung aus einem Zwischenstand ableitet.
 
 ## Ausprobieren
 
+**Den Datenfluss lesen.** Wähle im Schaltplan zuerst das Plus hinter Attention, dann das MLP und schließlich
+das zweite Plus. Vergleiche die angezeigten Formen. Wo ändert sich die Breite zwischenzeitlich und warum passt
+die Ausgabe beim zweiten Plus wieder zum Förderband?
+
 <BlockDiagram />
+
+**Eine Vorhersage verfolgen.** Sage voraus, ob `paris` schon im ersten Layer unter den fünf wahrscheinlichsten
+Fortsetzungen von „die hauptstadt von frankreich ist“ steht. Klicke dann auf „Logit Lens berechnen“ und prüfe
+die Markierung „Erstmals“. Wiederhole es, sofern verfügbar, mit „Echt · Base“ für ` Paris` nach
+„The capital of France is“. Vergleiche beim ersten markierten Layer zusätzlich die Balken für Attention und MLP.
 
 <LogitLens />
 
-## Unter der Haube
+<details className="math-layer">
+<summary className="meta">Unter der Haube</summary>
+<div className="deepdive">
+<div className="deepdive__body">
 
-Vor Attention und <Term id="mlp">MLP</Term> normalisiert <Term id="rmsnorm">RMSNorm</Term> die Eingabe. Die <Term id="logit-lens">Logit Lens</Term> macht Zwischenstände der Vorhersage sichtbar.
+**Zwei Additionen pro Block.** Für $T$ Tokenpositionen enthält $X$ je Position einen Vektor mit Breite
+$d_{\mathrm{model}}$. Beide Zweige geben dieselbe Form zurück, die sie als Eingabe bekommen.
+
+$$
+\begin{aligned}
+X' &= X + \operatorname{Attention}(\operatorname{RMSNorm}_{a}(X)), \\
+X_{\mathrm{neu}} &= X' + \operatorname{MLP}(\operatorname{RMSNorm}_{m}(X')).
+\end{aligned}
+$$
+
+RMSNorm teilt pro Position durch das quadratische Mittel der Komponenten mit einem kleinen Stabilitätsterm
+$\varepsilon$ unter der Wurzel. Anschließend skaliert ein gelerntes Gewicht $g_i$ jede Komponente.
+
+$$
+\operatorname{RMSNorm}(x)_i =
+g_i \frac{x_i}{\sqrt{\frac{1}{d_{\mathrm{model}}}\sum_j x_j^2 + \varepsilon}}
+$$
+
+Im MLP steuert <Term id="swiglu">SwiGLU</Term>, wie viel von jedem Zwischenkanal weiterfließt. Eine Projektion bringt
+die Zwischenkanäle wieder auf die Breite des Residual Streams. Beim Spielzeugmodell geht die Breite von
+<Fact m="toy" k="d_model" /> auf <Fact m="toy" k="d_ff" /> und zurück.
+
+**Logit Lens und Normen.** Für den letzten Promptvektor $x^{(\ell)}$ nach Layer $\ell$ nutzt die Logit Lens
+bereits die finale Normalisierung und die Ausgabeprojektion $W_{\mathrm{out}}$. Die Softmax wandelt deren
+<Term id="logit">Logits</Term> in Wahrscheinlichkeiten um.
+
+$$
+p^{(\ell)} = \operatorname{softmax}\!\left(
+W_{\mathrm{out}}\operatorname{RMSNorm}_{\mathrm{final}}(x^{(\ell)})\right)
+$$
+
+Die Kurve zeigt die <Term id="l2-norm">L2-Norm</Term> des Residualvektors nach beiden Additionen. Die Balken
+darunter zeigen die Normen der beiden Zweigausgaben vor dem Addieren. Sie messen die Länge der Beiträge.
+Wie stark sich dadurch etwa der Rang von ` Paris` ändert, hängt auch von der Richtung dieser Vektoren ab.
+
+Zu den Bausteinen siehe [Root Mean Square Layer Normalization](https://arxiv.org/abs/1910.07467) und
+[GLU Variants Improve Transformer](https://arxiv.org/abs/2002.05202).
+
+</div>
+</div>
+</details>
+
+<aside className="takeaways" aria-label="Stellschrauben">
+<span className="meta">Stellschrauben</span>
+
+- Vor dem **Training** stehen Breite und Anzahl der Layer fest. Das Training passt unter anderem die Projektionsgewichte und die Skalierungsgewichte der Normalisierung an.
+- Bei der **Inferenz** ergänzt jeder Block den Residual Stream für den aktuellen Prompt. Die Logit Lens liest Zwischenstände aus, während der reguläre Durchlauf mit festen Gewichten bis zum letzten Layer rechnet.
+
+</aside>
+
+<Takeaways>
+- Ein Block addiert zuerst den Attention-Beitrag und danach den MLP-Beitrag zum Residual Stream.
+- Attention tauscht Informationen zwischen Positionen aus. Das MLP rechnet separat pro Position.
+- Die Logit Lens zeigt die wahrscheinlichsten Fortsetzungen an jedem Zwischenstand. Die L2-Normen zeigen die Länge der aufgezeichneten Vektoren.
+</Takeaways>
+
+## Quiz
+
+<details>
+<summary>Welchen Zwischenstand verarbeitet das MLP, den Blockeingang oder den Stream nach der Attention-Addition?</summary>
+<p>Den Stream nach der Attention-Addition. RMSNorm skaliert ihn für den MLP-Zweig.</p>
+</details>
+
+<details>
+<summary>Warum muss das MLP zur ursprünglichen Breite zurückkehren? Prüfe die Formen im Schaltplan.</summary>
+<p>Beim zweiten Plus werden die Vektoren komponentenweise addiert. Beide brauchen deshalb gleich viele Komponenten.</p>
+</details>
+
+<details>
+<summary>Welche Vorhersage erwartest du im letzten Layer im Vergleich zur regulären Ausgabe für denselben Prompt?</summary>
+<p>Dieselbe Verteilung. Für diesen Layer liest die Logit Lens den endgültigen Residualvektor mit derselben finalen Normalisierung und Ausgabeprojektion aus.</p>
+</details>

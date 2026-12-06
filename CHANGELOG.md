@@ -1,5 +1,18 @@
 # Changelog
 
+## P2b: Grundlagen, Attention und Transformer-Block (2026-12-06)
+
+- Kapitel 1, 5 und 6 sind freigeschaltet. Jedes Kapitel verbindet eine Alltagsanalogie mit Aufgaben für alle
+  Widgets, aufklappbaren KaTeX-Formeln in der Mathe-Ebene, einem Stellschrauben-Kasten und drei Quizfragen.
+- Neuron, Matrixschicht, trainierbares Mini-Netz und Skalarprodukt zeigen die Rechnung und ihre Stellschrauben.
+- Attention zeigt Rechenschritte am Spielzeugmodell, die Gewichte je Head und die Wirkung einer Head-Ablation
+  auf die nächste Token-Vorhersage. Schaltplan, Logit Lens und Vektornormen zeigen den Datenfluss im Transformer-Block.
+- `check:ui` prüft alle neun Stempel, aufgeklappte Formeln im mobilen Layout, Regler, Test-Loss und die
+  Attention-Schritte. Mit `--models` prüft es auch die echte Ablation samt Reset und fünf verschiedene
+  Tokens pro Layer der Logit Lens.
+- Batch-Prefill für 64 Tokens erreichte im T9-Benchmark auf dem VPS im Median 2,61× gegenüber Token für
+  Token. Die beiden PR-CI-Messungen ergaben 2,46× und 3,04×. [T9-Benchmark](https://github.com/schlonhorizon/Inside-GenAI/pull/23)
+
 ## P2a: Echtes Modell im Browser (2026-11-24)
 
 - **SmolLM2-135M (Base + Instruct) rechnet im Browser**, in einem Web Worker (Comlink). Laden auf Klick mit Fortschritt und Abbrechen, Ablage im Cache Storage (zweiter Besuch ohne Download), Prüfsummen je Shard

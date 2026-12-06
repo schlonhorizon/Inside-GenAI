@@ -307,3 +307,49 @@
   short: Gezieltes Ausschalten eines Modellteils, etwa eines Attention-Heads, um seinen Einfluss auf die Ausgabe zu untersuchen.
   chapter: attention
   see: [head, logit]
+
+- id: gelu
+  term: GELU
+  alt: Gaussian Error Linear Unit
+  short: Glatte Aktivierungsfunktion, die ihre Eingabe mit der kumulierten Standardnormalverteilung an dieser Stelle multipliziert.
+  chapter: grundlagen
+  see: [aktivierungsfunktion, relu]
+
+- id: sigmoid
+  term: Sigmoid
+  alt: Logistische Funktion
+  short: S-förmige Aktivierungsfunktion, die reelle Zahlen auf Werte zwischen null und eins abbildet. Bei null ergibt sie ein Halb.
+  chapter: grundlagen
+  see: [aktivierungsfunktion, neuron]
+
+- id: backpropagation
+  term: Backpropagation
+  alt: Fehlerrückführung
+  short: Berechnet mit der Kettenregel rückwärts durch das Netz, wie der Loss von jedem Parameter abhängt. Der Gradientenabstieg nutzt diese Ableitungen für die Parameteränderung.
+  chapter: grundlagen
+  see: [loss, parameter, gradient-descent]
+
+- id: test-loss
+  term: Test-Loss
+  short: Wert der Verlustfunktion auf separaten Beispielen, die für die gemessene Parameteranpassung unbenutzt bleiben.
+  chapter: grundlagen
+  see: [loss, gradient-descent]
+
+- id: swiglu
+  term: SwiGLU
+  short: Baustein im MLP, der Eingaben auf zwei Arten projiziert. Eine Projektion wird durch ihre Sigmoid-Werte skaliert und steuert dann die andere Projektion durch komponentenweise Multiplikation.
+  chapter: transformer-block
+  see: [mlp, aktivierungsfunktion, sigmoid]
+
+- id: l2-norm
+  term: L2-Norm
+  alt: Euklidische Norm
+  short: Länge eines Vektors, berechnet als Wurzel aus der Summe seiner quadrierten Komponenten.
+  chapter: transformer-block
+  see: [vektor, residual-stream]
+
+- id: batch-prefill
+  term: Batch-Prefill
+  short: Das Modell verarbeitet die Eingabetokens gemeinsam, füllt den KV-Cache und berechnet die Werte für den Beginn der Generierung. Die kausale Maske gilt dabei für jede Position.
+  chapter: generierung
+  see: [kv-cache, kausale-maske, autoregressiv]
