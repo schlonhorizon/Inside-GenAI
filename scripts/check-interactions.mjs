@@ -92,6 +92,24 @@ await check('Kap. 1, 5 und 6: alle neun Abbildungen haben den richtigen Stempel'
   }
 });
 
+await check('Kap. 1, 5 und 6: aufgeklappte Formeln bleiben bei 390 px innerhalb der Seite', async () => {
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 900 });
+  try {
+    for (const [slug, stamps] of P2B) {
+      await go(`#/kapitel/${slug}`);
+      await figure(stamps[0][0]).waitFor();
+      const math = page.locator('details.math-layer');
+      await math.locator('summary').press('Enter');
+      assert(await math.locator('.katex-display').first().isVisible(), `${slug}: aufgeklappte Formel fehlt`);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+      assert(!overflow, `${slug}: horizontaler Seitenüberlauf bei aufgeklappter Mathe-Ebene`);
+    }
+  } finally {
+    await page.setViewportSize(viewport);
+  }
+});
+
 await check('Kap. 1: Bias und Vektorwinkel ändern die sichtbaren Ergebnisse', async () => {
   await go('#/kapitel/grundlagen', '.neuron');
   const neuron = figure('1.1');

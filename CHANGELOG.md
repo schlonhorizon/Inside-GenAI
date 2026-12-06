@@ -7,8 +7,9 @@
 - Neuron, Matrixschicht, trainierbares Mini-Netz und Skalarprodukt zeigen die Rechnung und ihre Stellschrauben.
 - Attention zeigt Rechenschritte am Spielzeugmodell, die Gewichte je Head und die Wirkung einer Head-Ablation
   auf die nächste Token-Vorhersage. Schaltplan, Logit Lens und Vektornormen zeigen den Datenfluss im Transformer-Block.
-- `check:ui` prüft alle neun Stempel, Regler, Test-Loss und die Attention-Schritte. Mit `--models` prüft es
-  zusätzlich die echte Ablation samt Reset sowie fünf verschiedene Tokens pro Layer der Logit Lens.
+- `check:ui` prüft alle neun Stempel, aufgeklappte Formeln im mobilen Layout, Regler, Test-Loss und die
+  Attention-Schritte. Mit `--models` prüft es auch die echte Ablation samt Reset und fünf verschiedene
+  Tokens pro Layer der Logit Lens.
 - Batch-Prefill für 64 Tokens erreichte im T9-Benchmark auf dem VPS im Median 2,61× gegenüber Token für
   Token. Die beiden PR-CI-Messungen ergaben 2,46× und 3,04×. [T9-Benchmark](https://github.com/schlonhorizon/Inside-GenAI/pull/23)
 

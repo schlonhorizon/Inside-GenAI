@@ -52,8 +52,10 @@ mehr Gewicht gibt.
 
 <HeadGallery />
 
-<details className="deepdive math-layer">
+<details className="math-layer">
 <summary className="meta">Unter der Haube</summary>
+<div className="deepdive">
+<div className="deepdive__body">
 
 Für die Query $q_i$ an Position $i$ bildet der Head ein <Term id="skalarprodukt">Skalarprodukt</Term> mit jedem
 Key $k_j$. Er teilt die Scores durch die Wurzel der Head-Dimension $d_h$ und addiert die kausale Maske $M$.
@@ -81,6 +83,8 @@ Ausgabeprojektion auf null setzt. Die Gewichte im Diagramm zeigen weiterhin den 
 
 Zur skalierten Skalarprodukt-Attention siehe [Attention Is All You Need, Abschnitt 3.2](https://arxiv.org/abs/1706.03762).
 
+</div>
+</div>
 </details>
 
 <aside className="takeaways" aria-label="Stellschrauben">
