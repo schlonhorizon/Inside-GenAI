@@ -1,0 +1,145 @@
+.layer-matrix {
+  display: grid;
+  gap: 1rem;
+}
+
+.layer-matrix__intro {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+}
+
+.layer-matrix__intro p {
+  flex: 1 1 19rem;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+}
+
+.layer-matrix__stage {
+  --matrix-row: 2.45rem;
+  --matrix-gap: clamp(0.2rem, 1.5vw, 0.75rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  justify-content: center;
+  gap: 1rem var(--matrix-gap);
+  font-size: clamp(0.72rem, 2.7vw, 0.95rem);
+}
+
+.layer-matrix__stage[data-collapsed='true'] {
+  grid-template-columns: auto auto;
+}
+
+.layer-matrix__neurons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--matrix-gap);
+  width: min(100%, 35rem);
+  justify-self: center;
+}
+
+[data-collapsed='true'] .layer-matrix__neurons {
+  grid-template-columns: auto;
+  grid-auto-rows: var(--matrix-row);
+  gap: 0;
+  width: auto;
+}
+
+.layer-matrix__neuron,
+.layer-matrix__row {
+  border: var(--stroke-hair) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  cursor: pointer;
+}
+
+.layer-matrix__neuron {
+  display: grid;
+  align-items: center;
+  gap: 0.35rem;
+  padding: clamp(0.25rem, 1.2vw, 0.7rem);
+}
+
+[data-collapsed='true'] .layer-matrix__neuron {
+  margin-block: 0.19rem;
+}
+
+.layer-matrix__sum {
+  font-size: clamp(0.66rem, 2.5vw, 0.82rem);
+  color: var(--ink-muted);
+}
+
+.layer-matrix__sum strong {
+  color: var(--ink);
+}
+
+.layer-matrix__formula {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: var(--matrix-gap);
+}
+
+.layer-matrix__term {
+  text-align: center;
+  color: var(--ink-muted);
+  margin-bottom: 0.2rem;
+}
+
+.layer-matrix__brackets {
+  position: relative;
+  padding-inline: clamp(0.18rem, 0.8vw, 0.45rem);
+}
+
+.layer-matrix__brackets::before,
+.layer-matrix__brackets::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: 0.25rem;
+  border-block: var(--stroke) solid var(--ink-muted);
+  pointer-events: none;
+}
+
+.layer-matrix__brackets::before {
+  inset-inline-start: 0;
+  border-inline-start: var(--stroke) solid var(--ink-muted);
+}
+
+.layer-matrix__brackets::after {
+  inset-inline-end: 0;
+  border-inline-end: var(--stroke) solid var(--ink-muted);
+}
+
+.layer-matrix__cell {
+  display: grid;
+  place-items: center;
+  min-width: 2ch;
+  height: var(--matrix-row);
+}
+
+.layer-matrix__row {
+  width: 100%;
+  padding-inline: clamp(0.12rem, 0.6vw, 0.4rem);
+  grid-template-columns: repeat(3, 2ch);
+  gap: var(--matrix-gap);
+  background: transparent;
+  border-color: transparent;
+}
+
+.layer-matrix [data-active='true'] {
+  outline: var(--stroke-flow) solid var(--accent);
+  outline-offset: -2px;
+}
+
+.layer-matrix :focus-visible {
+  outline-offset: 2px;
+}
+
+.layer-matrix__operator {
+  display: grid;
+  place-items: center;
+  height: calc(var(--matrix-row) * 3);
+}
