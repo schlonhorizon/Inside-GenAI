@@ -1,0 +1,253 @@
+.attention-steps,
+.attention-steps__panel {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+}
+
+.attention-steps__setup,
+.attention-steps__selects,
+.attention-steps__tokens {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.attention-steps__setup {
+  gap: 12px 24px;
+}
+
+.attention-steps__setup fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.attention-steps__setup legend {
+  padding: 0;
+  margin-bottom: 4px;
+}
+
+.attention-steps__selects label {
+  display: grid;
+  gap: 4px;
+}
+
+.attention-steps__selects label,
+.attention-steps__setup legend {
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.attention-steps__selects select,
+.attention-steps__tokens button,
+.attention-steps__sequence button,
+.attention-steps__direction {
+  min-height: 36px;
+  border: var(--stroke-hair) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.attention-steps__selects select,
+.attention-steps__tokens button,
+.attention-steps__direction {
+  padding: 4px 10px;
+  font-size: 0.875rem;
+}
+
+.attention-steps__token,
+.attention-steps__selects select,
+.attention-steps__number,
+.attention-steps__position,
+.attention-steps__table td,
+.attention-steps__vectors tbody th,
+.attention-steps__vectors thead th:not(:first-child) {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.attention-steps__tokens button[data-special] {
+  border-style: dashed;
+  background: transparent;
+}
+
+.attention-steps__tokens button:hover,
+.attention-steps__sequence button:hover,
+.attention-steps__direction:hover {
+  border-color: var(--ink-muted);
+}
+
+.attention-steps__tokens button[aria-pressed='true'],
+.attention-steps__sequence button[aria-current='step'] {
+  border-color: var(--accent);
+  outline: var(--stroke-hair) solid var(--accent);
+  outline-offset: -2px;
+  font-weight: 700;
+}
+
+.attention-steps button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.attention-steps .attention-steps__sequence {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
+  gap: 6px;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attention-steps__sequence button {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 6px 8px;
+  text-align: left;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.attention-steps__number,
+.attention-steps__position {
+  color: var(--ink-muted);
+}
+
+.attention-steps__paging {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 8px;
+}
+
+.attention-steps__position {
+  font-size: 0.75rem;
+}
+
+.attention-steps__direction[aria-disabled='true'] {
+  border-style: dashed;
+  border-color: var(--border);
+  color: var(--ink-muted);
+  background: transparent;
+  cursor: default;
+}
+
+.attention-steps__panel {
+  padding: clamp(10px, 2.5vw, 20px);
+  border: var(--stroke-hair) solid var(--border);
+  border-inline-start: var(--stroke-flow) solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+}
+
+.attention-steps__explanation h3 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.attention-steps__explanation p,
+.attention-steps__precision {
+  margin: 4px 0 0;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
+.attention-steps__precision {
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+.attention-steps__scroll {
+  max-inline-size: 100%;
+  overflow: auto;
+}
+
+.attention-steps__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.attention-steps__table caption {
+  padding: 0 0 6px;
+  color: var(--ink-muted);
+  font-weight: 600;
+  text-align: left;
+}
+
+.attention-steps__table :is(th, td) {
+  padding: 4px clamp(4px, 1vw, 10px);
+  border-block-end: var(--stroke-hair) solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.attention-steps__table thead,
+.attention-steps__vector-weights {
+  background: var(--surface);
+}
+
+.attention-steps__table th:first-child {
+  text-align: left;
+}
+
+.attention-steps__table tbody th {
+  font-weight: 500;
+}
+
+.attention-steps__scores td:last-child {
+  font-weight: 700;
+}
+
+.attention-steps__scores tbody th {
+  white-space: normal;
+}
+
+.attention-steps__table [data-blocked] {
+  color: var(--ink-muted);
+  background: var(--surface);
+}
+
+.attention-steps__blocked {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding-inline: 3px;
+  border: var(--stroke-hair) dashed var(--ink-faint);
+  border-radius: var(--radius);
+  font-size: 0.6875rem;
+}
+
+.attention-steps__vectors .attention-steps__blocked {
+  display: block;
+  width: fit-content;
+  margin-inline-start: auto;
+  font-family: var(--font-body);
+}
+
+.attention-steps__vectors th:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--surface-raised);
+}
+
+.attention-steps__vectors :is(thead, .attention-steps__vector-weights) th:first-child {
+  background: var(--surface);
+}
+
+.attention-steps__vectors:has(.attention-steps__vector-weights) :is(td, th):last-child {
+  border-inline-start: var(--stroke-hair) solid var(--border);
+  font-weight: 700;
+}
