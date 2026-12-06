@@ -12,18 +12,20 @@ goals:
   - "Wissen, dass verschiedene Heads verschiedene Muster lernen."
 ---
 
-<Placeholder phase="P2">
-Rechenweg am Spielzeugmodell, Attention-Viewer am echten Modell, Head-Galerie, Head ausschalten.
-</Placeholder>
+import { AttentionSteps, AttentionViewer, HeadGallery } from '../../src/chapters/attention';
 
-## Worum es geht
+## Intuition
 
-In der <Term id="attention">Attention</Term> stellt jedes Token eine Frage (<Term id="qkv">Query</Term>), vergleicht sie mit den Etiketten (Keys) aller früheren Tokens und sammelt deren Inhalte (Values) – gewichtet danach, wie gut sie passen. Mehrere <Term id="head">Heads</Term> tun das parallel mit unterschiedlichen Schwerpunkten.
+Ein Token vergleicht seine <Term id="qkv">Query</Term> mit den Keys und sammelt die passenden Values gewichtet ein.
 
-<DeepDive>
-$$
-\operatorname{Attention}(Q, K, V) = \operatorname{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}} + M\right) V
-$$
+## Ausprobieren
 
-$M$ ist die kausale Maske: $-\infty$ für alle Positionen in der Zukunft, sonst $0$.
-</DeepDive>
+<AttentionSteps />
+
+<AttentionViewer />
+
+<HeadGallery />
+
+## Unter der Haube
+
+Die <Term id="kausale-maske">kausale Maske</Term> blendet spätere Tokens aus. Die <Term id="softmax">Softmax</Term> macht aus den erlaubten Vergleichswerten Attention-Gewichte.

@@ -12,10 +12,18 @@ goals:
   - "Mit der Logit Lens sehen, wie die Vorhersage Layer für Layer entsteht."
 ---
 
-<Placeholder phase="P2">
-Block-Schaltplan, Logit Lens pro Layer, Beitrag von Attention und MLP.
-</Placeholder>
+import { BlockDiagram, LogitLens } from '../../src/chapters/transformer-block';
 
-## Worum es geht
+## Intuition
 
-Ein <Term id="transformer">Transformer</Term> stapelt viele gleich aufgebaute Blöcke. Jeder Block liest vom <Term id="residual-stream">Residual Stream</Term>, rechnet etwas aus und addiert das Ergebnis wieder darauf.
+Der <Term id="residual-stream">Residual Stream</Term> ist wie ein Förderband, zu dem jeder Block seine Ergebnisse addiert.
+
+## Ausprobieren
+
+<BlockDiagram />
+
+<LogitLens />
+
+## Unter der Haube
+
+Vor Attention und <Term id="mlp">MLP</Term> normalisiert <Term id="rmsnorm">RMSNorm</Term> die Eingabe. Die <Term id="logit-lens">Logit Lens</Term> macht Zwischenstände der Vorhersage sichtbar.
