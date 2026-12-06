@@ -1,0 +1,115 @@
+.dot-product,
+.dot-product__controls {
+  display: grid;
+  gap: 16px;
+}
+
+.dot-product__visuals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  align-items: center;
+  gap: 20px;
+}
+
+.dot-product__plot {
+  display: block;
+  width: 100%;
+  max-width: 330px;
+  margin-inline: auto;
+  border: var(--stroke-hair) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  font: 13px var(--font-mono);
+}
+
+.dot-product__plot text {
+  fill: var(--ink);
+}
+
+.dot-product__vector-name {
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--surface-raised);
+  stroke-width: 3px;
+  pointer-events: none;
+}
+
+.dot-product__plot path,
+.dot-product__zero {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: var(--stroke-strong);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dot-product__plot .dot-product__axis {
+  stroke: var(--ink-faint);
+  stroke-width: var(--stroke-hair);
+}
+
+.dot-product__plot .dot-product__angle {
+  stroke: var(--ink-muted);
+  stroke-width: var(--stroke);
+}
+
+.dot-product__shaft--b {
+  stroke-dasharray: 4 4;
+}
+
+.dot-product__handle {
+  fill: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+
+.dot-product__handle:active {
+  cursor: grabbing;
+}
+
+.dot-product__controls fieldset {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 12px 4px;
+  border: var(--stroke-hair) solid var(--border);
+  border-radius: var(--radius);
+}
+
+.dot-product__controls legend {
+  padding-inline: 5px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.dot-product__controls .slider {
+  min-width: 0;
+}
+
+.dot-product__results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding-block: 12px;
+  border-block: var(--stroke-hair) solid var(--border);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.dot-product__results dt {
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
+.dot-product__results dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.dot-product__hint {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
