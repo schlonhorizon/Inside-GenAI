@@ -5,7 +5,7 @@ title: "Attention"
 short: "Worauf achtet ein Token?"
 minutes: 18
 phase: P2
-ready: false
+ready: true
 goals:
   - "Query, Key und Value intuitiv und als Rechnung verstehen."
   - "Die kausale Maske erklären können."
@@ -16,16 +16,100 @@ import { AttentionSteps, AttentionViewer, HeadGallery } from '../../src/chapters
 
 ## Intuition
 
-Ein Token vergleicht seine <Term id="qkv">Query</Term> mit den Keys und sammelt die passenden Values gewichtet ein.
+Stell dir eine Suche in einer Bibliothek vor. Du hast eine Suchanfrage, etwa „Hauptstadt von Frankreich“.
+Im Katalog vergleichst du die Anfrage mit den Stichwörtern der Bücher. Aus den Büchern, deren Stichwörter gut
+passen, übernimmst du mehr Inhalt.
+
+Bei <Term id="attention">Attention</Term> übernimmt ein <Term id="token">Token</Term> die Rolle der suchenden
+Person. Seine <Term id="qkv">Query</Term> ist die Anfrage, die Keys der erreichbaren Tokens sind die Stichwörter
+und deren Values liefern den Inhalt. Der Vergleich bestimmt, wie stark jeder Value zum Ergebnis beiträgt.
+Beim Vorhersagen des nächsten Tokens bleiben spätere Positionen durch die <Term id="kausale-maske">kausale Maske</Term>
+gesperrt. Die eigene Position darf ein Token einbeziehen.
+
+Mehrere <Term id="head">Heads</Term> durchsuchen denselben Text parallel. Jeder hat eigene gelernte Projektionen.
+So kann ein Head vor allem sein unmittelbares Umfeld gewichten, während ein anderer weiter zurückliegende Tokens
+stärker einbezieht. Welche Muster auftreten, hängt vom Prompt und vom Layer ab.
 
 ## Ausprobieren
 
+**Rechnung verfolgen.** Wähle im Schritt-Widget „frankreich“. Gehe mit „Weiter“ über die kausale Maske zur
+Softmax. Lies in der Zeile von „ist“ zuerst den maskierten Wert und danach das Gewicht ab. Gehe weiter zur
+gewichteten Summe und prüfe, ob „ist“ dort etwas beiträgt.
+
 <AttentionSteps />
+
+**Muster und Vorhersage vergleichen.** Wähle „Heatmap“ und klicke auf die Query-Zeile „frankreich“. Vergleiche
+die hervorgehobene Zeile mit der Liste darunter. Wähle dann „Echt · Base“, sofern verfügbar, und lade das Modell
+für „The capital of France is“. Schalte bei Layer 1, Head 1 „Head aktiv“ aus. Vergleiche die Chancen von
+` Paris` vor und nach der <Term id="ablation">Ablation</Term>. Im Spielzeugmodell geht dasselbe mit
+„die hauptstadt von frankreich ist“ und `paris`. „Zurücksetzen“ stellt die Ausgangsverteilung wieder her.
 
 <AttentionViewer />
 
+**Heads nebeneinander lesen.** Öffne in der Galerie Head 2 desselben Layers. Springt der Viewer zur neuen
+Auswahl? Wechsle zwischen den beiden ersten Heads und prüfe für dieselbe Query, welcher einem früheren Token
+mehr Gewicht gibt.
+
 <HeadGallery />
 
-## Unter der Haube
+<details className="deepdive math-layer">
+<summary className="meta">Unter der Haube</summary>
 
-Die <Term id="kausale-maske">kausale Maske</Term> blendet spätere Tokens aus. Die <Term id="softmax">Softmax</Term> macht aus den erlaubten Vergleichswerten Attention-Gewichte.
+Für die Query $q_i$ an Position $i$ bildet der Head ein <Term id="skalarprodukt">Skalarprodukt</Term> mit jedem
+Key $k_j$. Er teilt die Scores durch die Wurzel der Head-Dimension $d_h$ und addiert die kausale Maske $M$.
+
+$$
+s_{ij} = \frac{q_i^{\mathsf T} k_j}{\sqrt{d_h}} + M_{ij},
+\qquad
+M_{ij} = \begin{cases}
+0 & j \le i, \\
+-\infty & j > i.
+\end{cases}
+$$
+
+Auch beim <Term id="batch-prefill">Batch-Prefill</Term> gilt die Maske für jede Position. Die Skalierung hält
+die Scores bei größerer Head-Dimension in einem geeigneten Bereich für die
+<Term id="softmax">Softmax</Term>. Sie normiert die Scores zeilenweise. Gesperrte Positionen tragen null zur Summe bei.
+
+$$
+\alpha_{ij} = \frac{e^{s_{ij}}}{\sum_l e^{s_{il}}}, \qquad o_i = \sum_j \alpha_{ij} v_j
+$$
+
+Das Spielzeugmodell hat <Fact m="toy" k="heads" /> Query-Heads mit je <Fact m="toy" k="head_dim" /> Komponenten.
+Im Viewer entfernt die Ablation den Beitrag des gewählten Heads, indem sie seinen Ausgabevektor vor der gemeinsamen
+Ausgabeprojektion auf null setzt. Die Gewichte im Diagramm zeigen weiterhin den ursprünglichen Durchlauf.
+
+Zur skalierten Skalarprodukt-Attention siehe [Attention Is All You Need, Abschnitt 3.2](https://arxiv.org/abs/1706.03762).
+
+</details>
+
+<aside className="takeaways" aria-label="Stellschrauben">
+<span className="meta">Stellschrauben</span>
+
+- Beim **Training** lernt das Modell die Projektionen für Queries, Keys, Values und den gemeinsamen Ausgang. Die kausale Maske legt fest, welche Positionen der Decoder einbeziehen darf.
+- Bei der **Inferenz** bestimmen Prompt und Position, welche Muster du siehst. Die Head-Auswahl wechselt die Ansicht. Der Schalter „Head aktiv“ verändert die Rechnung für diesen Vergleich bei festen Parametern.
+
+</aside>
+
+<Takeaways>
+- Eine Query bewertet Keys. Die daraus berechneten Gewichte mischen die Values.
+- Die kausale Maske gibt späteren Positionen Gewicht null. Die aktuelle Position bleibt erlaubt.
+- Heads können denselben Prompt verschieden gewichten. Eine Ablation zeigt, wie ein Head in diesem Durchlauf zur Vorhersage beiträgt.
+</Takeaways>
+
+## Quiz
+
+<details>
+<summary>Welches Gewicht bekommt „ist“, wenn „frankreich“ die Query ist? Sage es voraus und prüfe den Softmax-Schritt.</summary>
+<p>Null. „ist“ folgt auf „frankreich“ und wird durch die kausale Maske gesperrt.</p>
+</details>
+
+<details>
+<summary>Was liefert der Key und was liefert der Value?</summary>
+<p>Der Key liefert den Vergleichswert zusammen mit der Query. Der Value liefert den Vektor, den der Head mit dem daraus berechneten Gewicht einmischt.</p>
+</details>
+
+<details>
+<summary>Welcher Eingriff kann die Vorhersage ändern, die Auswahl eines Heads in der Galerie oder „Head aktiv“?</summary>
+<p>„Head aktiv“ schaltet den Beitrag eines Heads in der Rechnung ab oder zu. Die Galerie wählt das angezeigte Muster.</p>
+</details>

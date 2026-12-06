@@ -5,7 +5,7 @@ title: "Grundlagen: Was ist ein neuronales Netz?"
 short: "Gewichtete Summen, Matrizen und Parameter"
 minutes: 15
 phase: P2
-ready: false
+ready: true
 goals:
   - "Ein Neuron als gewichtete Summe plus Aktivierungsfunktion verstehen."
   - "Eine Matrixmultiplikation als „viele Neuronen gleichzeitig“ lesen können."
@@ -16,18 +16,102 @@ import { Neuron, LayerMatrix, TinyNet, DotProduct } from '../../src/chapters/gru
 
 ## Intuition
 
-Ein <Term id="neuron">Neuron</Term> gewichtet seine Eingänge, addiert einen <Term id="bias">Bias</Term> und wendet eine <Term id="aktivierungsfunktion">Aktivierungsfunktion</Term> an.
+Stell dir vor, du suchst ein Café. Für deine Entscheidung zählen etwa die Nähe und die Ruhe. Mit einem positiven
+<Term id="gewicht">Gewicht</Term> für Ruhe erhöht ein ruhigerer Raum die Punktzahl. Ein negatives Gewicht für
+Entfernung senkt die Punktzahl, je weiter das Café weg ist. Der <Term id="bias">Bias</Term> hebt oder senkt die
+Punktzahl für alle Cafés um denselben Betrag.
+
+Ein <Term id="neuron">Neuron</Term> rechnet genauso: Es multipliziert jeden Eingang mit seinem Gewicht und addiert
+die Produkte und den Bias. Aus dieser Summe macht eine <Term id="aktivierungsfunktion">Aktivierungsfunktion</Term>
+den Ausgang. <Term id="relu">ReLU</Term> lässt positive Werte durch und setzt negative Werte auf null. Andere
+Aktivierungen wie <Term id="gelu">GELU</Term> und <Term id="sigmoid">Sigmoid</Term> formen die Summe anders.
+
+Eine Schicht kann dieselben Eingaben nach mehreren Kriterien auswerten. Jedes Neuron bekommt dafür eine eigene
+Zeile mit Gewichten. Die Gewichte und Biases heißen <Term id="parameter">Parameter</Term>. Beim Training verändert
+das Netz sie, um an Beispielen einen kleineren Fehler zu erreichen.
 
 ## Ausprobieren
 
+**Ein Neuron.** Stelle den Bias bei ReLU auf −1. Was passiert mit dem Ausgang? Wechsle bei gleichem Bias zu Sigmoid
+und vergleiche die beiden Ausgänge.
+
 <Neuron />
+
+**Eine Schicht als Matrix.** Wähle das zweite Neuron und klicke auf „Zusammenklappen“. Finde die Zeile mit seinen
+Gewichten und vergleiche den zugehörigen Ausgang vor und nach dem Zusammenklappen.
 
 <LayerMatrix />
 
+**Ein Netz trainieren.** Setze das Mini-Netz zurück und notiere den <Term id="test-loss">Test-Loss</Term>. Klicke
+auf „Trainieren“ und vergleiche danach den Test-Loss und die Grenze zwischen den Punktwolken mit dem Ausgangszustand.
+Die Testpunkte werden separat ausgewertet. Das Training passt die Parameter anhand der Trainingspunkte an.
+
 <TinyNet />
+
+**Vektoren vergleichen.** Lass beide Längen unverändert und stelle den Winkel von Vektor b auf 25°, 115° und 205°.
+Was passiert mit dem <Term id="skalarprodukt">Skalarprodukt</Term>, wenn die Pfeile gleich, senkrecht und
+entgegengesetzt ausgerichtet sind? Den gleichen Vergleich von Vektoren nutzt Attention in Kapitel 5.
 
 <DotProduct />
 
-## Unter der Haube
+<details className="deepdive math-layer">
+<summary className="meta">Unter der Haube</summary>
 
-Eine <Term id="matrixmultiplikation">Matrixmultiplikation</Term> fasst die gewichteten Summen einer Schicht zusammen. Das <Term id="skalarprodukt">Skalarprodukt</Term> begegnet dir in der Attention wieder.
+**Neuron und Schicht.** Ein Neuron wandelt die gewichtete Summe $z$ mit der Funktion $f$ in den Ausgang $y$ um.
+
+$$
+z = \sum_{i=1}^{n} w_i x_i + b, \qquad y = f(z)
+$$
+
+Für $n$ Eingänge und $m$ Neuronen enthält $W \in \mathbb R^{m \times n}$ eine Gewichtszeile pro Neuron. Die
+<Term id="matrixmultiplikation">Matrixmultiplikation</Term> berechnet mit $z = Wx + b$ alle $m$ Summen gleichzeitig.
+Die Abbildung zur Matrixschicht zeigt die Summen vor einer Aktivierung.
+
+**Skalarprodukt.** Der Wert hängt von den Längen der Vektoren und vom Winkel $\theta$ zwischen ihnen ab.
+
+$$
+a \cdot b = \sum_i a_i b_i = \lVert a \rVert_2 \lVert b \rVert_2 \cos\theta
+$$
+
+**Training.** Der <Term id="gradient-descent">Gradientenabstieg</Term> verschiebt die Parameter $\theta$ mit der
+Schrittweite $\eta$ entgegen dem Gradienten des <Term id="loss">Loss</Term> auf den Trainingspunkten.
+Die <Term id="backpropagation">Backpropagation</Term> berechnet diesen Gradienten mit der Kettenregel.
+
+$$
+\theta \leftarrow \theta - \eta \, \nabla_\theta L_{\mathrm{train}}(\theta)
+$$
+
+Zur glatten Aktivierung im Neuron-Widget siehe [Gaussian Error Linear Units](https://arxiv.org/abs/1606.08415).
+
+</details>
+
+<aside className="takeaways" aria-label="Stellschrauben">
+<span className="meta">Stellschrauben</span>
+
+- Beim **Training** werden Gewichte und Biases angepasst. Die Aktivierungsfunktion legt vorab fest, wie ein Neuron seine Summe verarbeitet.
+- Bei der **Inferenz** verändern neue Eingaben bei festen Parametern den Ausgang. Die Gewichtsregler im Mini-Netz erlauben dir, Änderungen an den Parametern von Hand auszuprobieren.
+
+</aside>
+
+<Takeaways>
+- Ein Neuron gewichtet Eingaben, addiert einen Bias und verarbeitet die Summe mit einer Aktivierungsfunktion.
+- Eine Matrix fasst die Gewichte einer Schicht zusammen. Jede Zeile gehört zu einem Neuron.
+- Training verschiebt Gewichte und Biases. Ein separater Test-Loss zeigt, wie das Netz auf anderen Beispielen abschneidet.
+</Takeaways>
+
+## Quiz
+
+<details>
+<summary>Was liefert ReLU bei negativer Summe? Sage es voraus und prüfe es am Bias-Regler.</summary>
+<p>Der Ausgang ist null. Sobald die Summe positiv ist, gibt ReLU ihren Wert weiter.</p>
+</details>
+
+<details>
+<summary>Was ändert sich an der Matrix, wenn ein weiteres Neuron dieselben Eingaben bekommt?</summary>
+<p>Die Matrix erhält eine weitere Gewichtszeile. Die Anzahl der Spalten bleibt gleich.</p>
+</details>
+
+<details>
+<summary>Wann ist das Skalarprodukt zweier gleich langer Pfeile am größten?</summary>
+<p>Wenn beide in dieselbe Richtung zeigen. Bei einem rechten Winkel ist es null.</p>
+</details>

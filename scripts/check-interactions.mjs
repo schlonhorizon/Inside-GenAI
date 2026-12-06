@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 /**
- * Interaktionsprüfung der MVP-Kapitel (P1b-DoD) gegen die gebaute Seite:
+ * Interaktionsprüfung gegen die gebaute Seite:
  *   node scripts/check-interactions.mjs [baseUrl] [--models]
  * Prüft: Stempel an jeder Abbildung, Regler wirken, Seed reproduzierbar, Token erzwingen →
- * neuer Ast, Autovervollständigung, Navigation ohne Netz nach dem ersten Laden (ohne Reload).
+ * neuer Ast, Autovervollständigung, Navigation ohne Netz, Neuron, Mini-Netz und Attention-Schritte.
  *
  * Mit --models zusätzlich das echte Modell (P2a-DoD): Laden mit Fortschritt, Kapitel 7/8 und
  * Playground rechnen echt, Stempel, „neueste Anfrage gewinnt“, Instruct-Chat stoppt am End-Token,
  * zweiter Besuch ohne Shard-Download, blockierter Download → Spielzeugmodell mit Hinweis.
+ * Für P2b außerdem Head-Ablation, Logit Lens und modellabhängige Stempel.
  */
 import { chromium } from 'playwright';
 
@@ -57,6 +58,23 @@ const MVP = [
   ['generierung', '.gen-line'],
 ];
 
+const P2B = [
+  ['grundlagen', [['1.1', 'toy'], ['1.2', 'toy'], ['1.3', 'toy'], ['1.4', 'toy']]],
+  ['attention', [['5.1', 'toy'], ['5.2', 'toy'], ['5.3', 'toy']]],
+  ['transformer-block', [['6.1', 'illustrative'], ['6.2', 'toy']]],
+];
+
+async function checkStamps(expected) {
+  for (const [num, kind] of expected) {
+    const stamp = figure(num).locator('.figure__caption .stamp');
+    await stamp.waitFor({ timeout: 10000 });
+    const actual = await stamp.getAttribute('data-stamp');
+    assert(actual === kind, `Abb. ${num}: erwartet „${kind}“, gefunden „${actual}“`);
+  }
+  const count = await page.locator('article.chapter figure').count();
+  assert(count === expected.length, `${count} Abbildungen gefunden, ${expected.length} erwartet`);
+}
+
 await check('jede Abbildung der MVP-Kapitel trägt einen Stempel', async () => {
   for (const [slug, sel] of MVP) {
     await go(`#/kapitel/${slug}`, sel);
@@ -64,6 +82,65 @@ await check('jede Abbildung der MVP-Kapitel trägt einen Stempel', async () => {
     const missing = await page.$$eval('figure.figure', (fs) => fs.filter((f) => !f.querySelector('.figure__caption .stamp')).length);
     assert(missing === 0, `${slug}: ${missing} Abbildung(en) ohne Stempel`);
   }
+});
+
+await check('Kap. 1, 5 und 6: alle neun Abbildungen haben den richtigen Stempel', async () => {
+  for (const [slug, stamps] of P2B) {
+    await go(`#/kapitel/${slug}`, '.prose figure');
+    await checkStamps(stamps);
+    assert((await page.locator('.prose .placeholder').count()) === 0, `${slug}: Platzhalter sichtbar`);
+  }
+});
+
+await check('Kap. 1: Bias und Vektorwinkel ändern die sichtbaren Ergebnisse', async () => {
+  await go('#/kapitel/grundlagen', '.neuron');
+  const neuron = figure('1.1');
+  const output = neuron.locator('.neuron__readings > div').last().locator('strong');
+  const initialOutput = await output.innerText();
+  await neuron.getByRole('slider', { name: 'Bias b' }).press('Home');
+  assert(initialOutput !== '0' && (await output.innerText()) === '0', 'ReLU-Ausgang reagiert nicht auf den Bias');
+
+  const dot = figure('1.4');
+  const product = dot.locator('.dot-product__results dd').first();
+  const initialProduct = await product.innerText();
+  await setRange(dot.getByRole('slider', { name: 'Winkel b' }), 115);
+  assert(initialProduct !== '0' && (await product.innerText()) === '0', 'Skalarprodukt reagiert nicht auf den rechten Winkel');
+});
+
+await check('Kap. 1: Ein Trainingslauf senkt den Test-Loss unter 0,2', async () => {
+  await go('#/kapitel/grundlagen', '.tiny-net');
+  const net = figure('1.3');
+  await net.getByRole('button', { name: 'Zurücksetzen' }).click();
+  const lossValue = net.getByText('Test-Loss', { exact: true }).locator('+ span');
+  const readLoss = async () => Number((await lossValue.innerText()).replace(',', '.'));
+  const before = await readLoss();
+  await net.getByRole('button', { name: 'Trainieren' }).click();
+  await net.getByRole('status').filter({ hasText: 'Training abgeschlossen' }).waitFor({ state: 'attached', timeout: 15000 });
+  const after = await readLoss();
+  assert(after < before && after < 0.2, `Test-Loss ${before} → ${after}`);
+});
+
+await check('Kap. 5: Schrittsteuerung zeigt Maske, Softmax und gewichtete Summe', async () => {
+  await go('#/kapitel/attention', '.attention-steps__navigation');
+  const steps = figure('5.1');
+  const nav = steps.getByRole('group', { name: 'Rechenschritte' });
+  const current = nav.locator('[aria-current="step"]');
+  await steps.getByRole('button', { name: /Position \d+: frankreich/ }).click();
+  assert(/Skalarprodukt/.test(await current.innerText()), 'Startschritt fehlt');
+  await nav.getByRole('button', { name: 'Weiter' }).click();
+  assert(/Skalierung/.test(await current.innerText()), 'Weiter öffnet die Skalierung nicht');
+  await current.press('ArrowRight');
+  assert(/Kausale Maske/.test(await current.innerText()), 'Pfeiltaste öffnet die kausale Maske nicht');
+  const future = steps.getByRole('row', { name: /^ist gesperrt/ });
+  assert((await future.getByRole('cell').last().innerText()) === '−∞', 'Späteres Token hat keinen maskierten Score');
+  await current.press('ArrowRight');
+  assert(/Softmax/.test(await current.innerText()), 'Pfeiltaste öffnet Softmax nicht');
+  assert((await future.getByRole('cell').last().innerText()) === '0,000', 'Maskiertes Token erhält Gewicht');
+  await current.press('End');
+  assert(/Gewichtete Summe/.test(await current.innerText()), 'Ende springt nicht zur gewichteten Summe');
+  assert(await steps.getByRole('region', { name: 'Values V und gewichtete Summe' }).isVisible(), 'Gewichtete Summe fehlt');
+  await nav.getByRole('button', { name: 'Zurück' }).click();
+  assert(/Softmax/.test(await current.innerText()), 'Zurück öffnet Softmax nicht');
 });
 
 await check('Kap. 7: Temperatur verändert die Verteilung sofort', async () => {
@@ -180,7 +257,42 @@ if (withModels) {
     if (!(await isFake())) assert(pp < 3.5, `Abweichung ${pp} pp ≥ 3,5 pp`);
   });
 
+  await check('Kap. 5: Head-Ablation mit Base int8 verschiebt die Verteilung und lässt sich zurücksetzen', async () => {
+    await go('#/kapitel/attention', '.attention-viewer');
+    await checkStamps([['5.1', 'toy'], ['5.2', 'real-q8'], ['5.3', 'real-q8']]);
+    const viewer = figure('5.2');
+    const rows = viewer.locator('.attention-distribution tbody');
+    await rows.waitFor({ timeout: 60000 });
+    const initial = await rows.innerText();
+    const head = viewer.getByRole('switch', { name: 'Head aktiv' });
+    assert(await head.isChecked(), 'Head ist vor der Ablation inaktiv');
+    await head.click();
+    await rows.locator('.attention-change:is([data-direction="1"], [data-direction="-1"])').first().waitFor({ timeout: 60000 });
+    const changed = await rows.locator('tr').evaluateAll((rs) =>
+      rs.some((r) => r.cells[1].textContent !== r.cells[2].textContent));
+    assert(changed, 'Keine sichtbare Wahrscheinlichkeit hat sich geändert');
+    await viewer.getByRole('button', { name: 'Zurücksetzen' }).click();
+    assert((await head.isChecked()) && (await rows.innerText()) === initial, 'Reset stellt die Ausgangsverteilung nicht wieder her');
+  });
+
+  await check('Kap. 6: Logit Lens mit Base int8 zeigt fünf Tokens je Layer', async () => {
+    await go('#/kapitel/transformer-block', '.logit-lens');
+    await checkStamps([['6.1', 'illustrative'], ['6.2', 'real-q8']]);
+    const layerLabel = await figure('6.1').getByText(/^× \d+ Layer$/).textContent();
+    const layers = Number(layerLabel.match(/\d+/)[0]);
+    const lens = figure('6.2');
+    await lens.getByRole('button', { name: 'Logit Lens berechnen' }).click();
+    const table = lens.getByRole('table', { name: 'Top-5-Tokens nach Rang und Layer' });
+    await table.waitFor({ timeout: 60000 });
+    const counts = await table.locator('tbody tr').evaluateAll((rows) =>
+      rows.map((row) => new Set([...row.querySelectorAll('td[data-token-id]')].map((cell) => cell.dataset.tokenId)).size));
+    assert(counts.length === layers, `Logit Lens zeigt ${counts.length} von ${layers} Layern`);
+    const incomplete = counts.findIndex((count) => count !== 5);
+    assert(incomplete < 0, `Layer ${incomplete + 1} enthält ${counts[incomplete]} statt fünf verschiedene Tokens`);
+  });
+
   await check('Neueste Anfrage gewinnt: schnelle Eingabefolge zeigt das Ergebnis der letzten', async () => {
+    await go('#/kapitel/next-token', '.dist__bars .bar');
     const box = fig7.locator('textarea');
     const [A, B, C, D] = ['The weather today is', 'My favorite animal is the', 'The best way to learn is', 'Water boils at'];
     await box.fill(B);

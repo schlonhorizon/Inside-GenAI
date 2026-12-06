@@ -1,7 +1,7 @@
 # PLAN.md: „Inside GenAI“
 
 > Interaktives Lernkompendium: Wie macht ein LLM aus einem Prompt eine Antwort?
-> Stand: 2026-11-24 · Revision 5 (Entscheidungen nach dem Engine-Spike) · Status: D0, P0, P1a, P1b, Toy v2 und P2a (echtes Modell im Browser) umgesetzt; nächster Schritt P2b (Kapitel 1, 5, 6)
+> Stand: 2026-12-06 · Revision 5 (Entscheidungen nach dem Engine-Spike) · Status: D0, P0, P1a, P1b, Toy v2, P2a (echtes Modell im Browser) und P2b (Kapitel 1, 5, 6) umgesetzt. Als Nächstes folgt P3.
 
 ## 1. Zusammenfassung
 
@@ -582,13 +582,28 @@ das echte Modell, das Spielzeugmodell bleibt umschaltbar.
 | Base fp16 | 257 MB | 513 MB | rel. L2 2,4·10⁻⁶ · KL 8·10⁻¹² · Greedy 16/16 |
 | Instruct int8 | 160 MB | 274 MB | KL 3,1·10⁻³ · Δp 1,36 pp · Top-10 ≥ 9/10 |
 
-#### P2b: Kapitel 1, 5, 6 · offen
+#### P2b: Kapitel 1, 5, 6 · umgesetzt
 **Kapitel 1 (Neuronale Netze), 5 (Attention), 6 (Block)**, dafür Hooks in der Engine (Attention-Gewichte, Residual
 Stream, Logit Lens, Head-Ablation).
+
 **DoD:**
-- [ ] Alle Modellzahlen im Seitentext kommen aus `model-facts.json`; der Lint-Check findet keine hart codierten Werte.
-- [ ] Kap. 5: Attention-Viewer zeigt echte Gewichte für alle Layer/Heads; Head-Ablation verändert die Verteilung;
-  Kap. 6: Logit Lens für das Leitbeispiel.
+
+- [x] Kapitel 1, 5 und 6 sind freigeschaltet. Alle neun Abbildungen tragen ihren erwarteten Stempel.
+- [x] Die Modellzahlen in den neuen Kapiteltexten kommen aus `model-facts.json`. Der Content-Lint findet keine
+  fest eingetragenen Toy-Prozentwerte und keine fehlenden Glossarverweise.
+- [x] Kap. 1 zeigt Änderungen durch die Regler. Der Test-Loss des Mini-Netzes sank im T5-Referenzlauf von
+  **0,6863 auf 0,0123** nach 160 Schritten. Die Browser-Prüfung verlangt eine Abnahme auf unter 0,2. [T5](https://github.com/schlonhorizon/Inside-GenAI/pull/21)
+- [x] Kap. 5 zeigt echte Gewichte für alle wählbaren Layer und Heads. Beim Standardprompt verschob die
+  Ablation von Head 1 in Layer 1 die Chance des jeweils führenden Tokens um **−8,207 pp** (Toy) und **−0,834 pp**
+  (Base int8). Nach dem Reset stimmten die Tabellen wieder überein. [T7](https://github.com/schlonhorizon/Inside-GenAI/pull/25)
+- [x] Kap. 6 zeigt **fünf Tokens je Layer** für das Leitbeispiel. Bei Base int8 erschien ` Paris` erstmals
+  im letzten Layer in den Top 5. Seine Top-5-Ausgabe stimmte dort in Reihenfolge und Wahrscheinlichkeit
+  mit dem regulären Forward-Pass überein (maximale Abweichung **0 pp**). [T8](https://github.com/schlonhorizon/Inside-GenAI/pull/26)
+
+Im **T9-Benchmark** mit 64 Tokens und SmolLM2 Base int8 stieg der Median des Batch-Faktors auf dem VPS von
+**2,06× auf 2,61×**. Die mediane Batch-Zeit sank von 3,47 s auf 2,73 s. In der PR-CI lag der Vorher-Wert
+bei 2,07×. Zwei Läufe derselben optimierten Revision ergaben **2,46× und 3,04×**. Das Ziel von 2,50× wurde
+in einem der beiden Läufe erreicht. [T9 mit Einzelmessungen](https://github.com/schlonhorizon/Inside-GenAI/pull/23)
 
 ### P3: Grundlagen komplett · **M–L**
 **Kapitel 3 (Embeddings), 4 (Position), 9 (Training)**; `assets.yml` produktiv (Embeddings, Toy-Modelle).
