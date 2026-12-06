@@ -1,0 +1,93 @@
+.neuron,
+.neuron__controls {
+  display: grid;
+  gap: 16px;
+}
+
+.neuron__visuals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+}
+
+.neuron__diagram {
+  display: block;
+  width: 100%;
+  max-width: 380px;
+  margin-inline: auto;
+  background: var(--surface-raised);
+  border: var(--stroke-hair) solid var(--border);
+  border-radius: var(--radius);
+  font: 12px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.neuron__diagram text {
+  fill: var(--ink);
+}
+
+.neuron__diagram path,
+.neuron__diagram rect {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.neuron__diagram path:not(.neuron__weight),
+.neuron__diagram rect {
+  stroke-width: var(--stroke);
+}
+
+.neuron__diagram .neuron__axis {
+  stroke: var(--ink-faint);
+}
+
+.neuron__diagram .neuron__guide {
+  stroke: var(--ink-muted);
+  stroke-dasharray: 3 4;
+}
+
+.neuron__point {
+  fill: var(--accent);
+}
+
+.neuron__readings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-block: 12px;
+  border-block: var(--stroke-hair) solid var(--border);
+}
+
+.neuron__readings > div {
+  min-width: 0;
+}
+
+.neuron__equation {
+  font-size: 0.875rem;
+}
+
+.neuron__substitution {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.6ch;
+}
+
+.neuron__formula {
+  overflow-x: auto;
+  margin-top: 6px;
+  font-size: 0.875rem;
+}
+
+.neuron__input-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 20px;
+}
+
+.neuron .slider {
+  min-width: 0;
+}
