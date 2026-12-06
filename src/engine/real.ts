@@ -5,10 +5,11 @@
 import * as Comlink from 'comlink';
 import editionsJson from '../generated/model-editions.json';
 import type { StampKind } from '../components/primitives';
-import { StaleRequest, type LanguageModel, type LogitsOptions, type TokenView } from './lm.ts';
+import { StaleRequest, type LanguageModel, type LogitsOptions, type TokenView, type TraceRequestOptions } from './lm.ts';
 import { REAL_MAX_SEQ, REAL_PROMPT_LIMIT, kvBytes } from './limits.ts';
 import type { BpeTokenizer } from './tokenizer/bpe.ts';
 import type { LoadProgress } from './model/shards.ts';
+import type { LogitLensToken, Trace } from './trace.ts';
 import type { ModelWorkerApi, WorkerInfo } from './worker/model.worker.ts';
 
 export interface EditionInfo {
@@ -118,6 +119,21 @@ export class RealLanguageModel implements LanguageModel {
     const r = await workerClient().logits(this.id, opts.session ?? 'default', req, ids);
     if (r.stale || !r.logits) throw new StaleRequest();
     return r.logits;
+  }
+
+  async traceFor(ids: number[], { session = 'default', ...opts }: TraceRequestOptions = {}): Promise<Trace> {
+    const request = ++requestCounter;
+    const reply = await workerClient().trace(this.id, session, request, ids, opts);
+    if (reply.req !== request || !('trace' in reply)) throw new StaleRequest();
+    return reply.trace;
+  }
+
+  async logitLens(layer: number, topK: number, trace: Trace): Promise<LogitLensToken[]> {
+    const residual = trace.layers[layer]?.residual;
+    const layers = trace.layers.map((_, index) => index === layer && residual ? { residual } : undefined);
+    return workerClient().logitLens(this.id, layer, topK, {
+      source: trace.source, tokens: [], start: trace.start, layers,
+    });
   }
 }
 
